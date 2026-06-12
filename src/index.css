@@ -1,112 +1,122 @@
+/**
+ * GLOBAL STYLES
+ *
+ * Sage uses two custom fonts:
+ *   NecroCosmic  — decorative serif for headings / brand
+ *   TTFirsNeue   — clean sans-serif for body text
+ * We substitute with Google Fonts equivalents since we can't bundle the
+ * proprietary files.
+ */
 @import "tailwindcss";
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500&display=swap");
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+/* ── Font aliases (maps Sage class names to our substitute fonts) ──────────── */
+.font-necro    { font-family: "Cinzel", serif; }
+.font-firs     { font-family: "Inter", system-ui, sans-serif; }
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ── Reset ──────────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after { box-sizing: border-box; }
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
-
+html,
 body {
   margin: 0;
+  padding: 0;
+  height: 100%;
+  overscroll-behavior: none;   /* prevents pull-to-refresh on mobile */
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+/**
+ * Body background (Sage CSS):
+ *   background: #000
+ *   background-image: radial-gradient(rgba(255,255,255,0.1) 10%, transparent 10%)
+ *   background-size: 20px 20px
+ * The dot grid is a classic technique: tiny radial gradients tiled.
+ * "10%" means the white dot fills 10% of the 20px cell → 2px dot with soft edge.
+ */
+body {
+  background-color: #000;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 10%, transparent 10%);
+  background-size: 20px 20px;
+  color: #fff;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+/**
+ * #root — Sage: overflow: hidden + position: relative
+ * We keep overflow: visible on the html/body so the window scrolls,
+ * then the scroll-container inside provides the height.
+ */
+#root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;   /* prevents horizontal overflow from off-screen 3D */
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* ── Noise overlay (zW component) ──────────────────────────────────────────── */
+/**
+ * Sage's noise overlay:
+ *   .noise::before { background-image: url(noise.png); background-size: 100px; }
+ * We inject a generated data-URL via JS (see NoiseOverlay.tsx).
+ * The animation shifts the tile position at steps(1) so it changes discretely
+ * (1 new noise "frame" per step) — that's the film-grain effect.
+ */
+.noise {
+  position: fixed;
+  pointer-events: none;
+  z-index: 164543560; /* Sage's exact z-index */
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  top: 0;
+  left: 0;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.noise::before {
+  content: "";
+  position: absolute;
+  will-change: auto;
+  background-image: var(--noise-url, none);
+  background-size: 100px;
+  width: 200%;
+  height: 200%;
+  left: -50%;
+  top: -50%;
+  opacity: 0.6;
+  animation: noise 0.4s steps(2) infinite;
+}
+
+/**
+ * noise @keyframes:
+ * Each step translates the 200×200% tile by a random-ish offset.
+ * steps(2) means only 2 discrete positions per 0.4 s iteration →
+ * ~5 "grain changes" per second, matching film grain feel.
+ */
+@keyframes noise {
+  0%   { transform: translate3d(1%, -1%, 0); }
+  10%  { transform: translate3d(-5%, -2%, 0); }
+  20%  { transform: translate3d(10%, 5%, 0); }
+  30%  { transform: translate3d(5%, -11%, 0); }
+  40%  { transform: translate3d(-12%, -5%, 0); }
+  50%  { transform: translate3d(10%, 9%, 0); }
+  60%  { transform: translate3d(15%, 0, 0); }
+  70%  { transform: translate3d(-10%, 8%, 0); }
+  80%  { transform: translate3d(10%, 2%, 0); }
+  90%  { transform: translate3d(1%, 5%, 0); }
+  100% { transform: translate3d(0, 8%, 0); }
+}
+
+/* ── Pulse animation (audio equalizer bars) ─────────────────────────────────── */
+/**
+ * Used in the sound button.
+ * height oscillates 8px → 18px → 8px — mimics a dancing EQ bar.
+ * Each bar has a different animation-delay set inline.
+ */
+@keyframes pulse {
+  0%, 100% { height: 8px; }
+  50%       { height: 18px; }
 }

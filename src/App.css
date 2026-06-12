@@ -1,184 +1,639 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/**
+ * COMPONENT STYLES
+ * All class names mirror Sage's CSS. Comments explain the design intent.
+ */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+/* ── Layout ──────────────────────────────────────────────────────────────────── */
+
+#ui-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
 }
 
-.hero {
-  position: relative;
+/* ── LOADER ──────────────────────────────────────────────────────────────────── */
 
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+.loader-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  align-items: center;
+  justify-content: center;
 }
 
-#next-steps {
+.loader-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Sage: bottom 64px, centred, 300px wide */
+.text-container {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  width: 300px;
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.loader-brand {
+  font-family: "Cinzel", serif;
+  font-size: 54px;
+  color: #fff;
+  margin: 0 0 4px;
+  position: relative;
+  width: 185px;
+  text-align: center;
 }
 
-#next-steps ul {
-  list-style: none;
+.loader-brand-reg {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  position: absolute;
+  right: -8px;
+  top: 4px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+}
+
+.loader-desc {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  line-height: 15px;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0;
+}
+
+.loader-progress-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 3;
+}
+
+.loader-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.loader-bar {
+  height: 100%;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ── HEADER ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * header-shell: full-screen fixed container, pointer-events: none.
+ * Does NOT use mix-blend-difference — the scroll tracker needs its real colour.
+ */
+.header-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/**
+ * header-bar: the actual top strip.
+ * Uses mix-blend-mode: difference so the Sage logo + Enter App text
+ * appear white on dark and black on light — always readable.
+ * The scroll tracker column is a sibling OUTSIDE this element so it
+ * keeps its natural conic-gradient colours (not inverted).
+ */
+.header-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 40px;
+  mix-blend-mode: difference;
+}
+
+.header-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.header-left  { justify-content: flex-start; }
+.header-center { justify-content: center; }
+.header-right {
+  justify-content: flex-end;
+  /* Remove blend from the right column so the conic ring shows correctly */
+  mix-blend-mode: normal;
+}
+
+/**
+ * .header-tracker: wrapper for the ScrollTracker inside header-right.
+ * We break out of the parent's mix-blend-difference by resetting it here.
+ * isolation: isolate creates a new stacking context so the blend stops here.
+ */
+.header-tracker {
+  isolation: isolate;
+  mix-blend-mode: normal;
+}
+
+/* Sage logo button — Cinzel font */
+.header-logo {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: "Cinzel", serif;
+  color: #fff;
+  pointer-events: auto;
   padding: 0;
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 1px;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.header-logo-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.ticks {
+.header-logo-text {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/**
+ * ══════════════════════════════════════════════════════════════════════════
+ * "ENTER APP" BUTTON
+ *
+ * Hover behaviour:
+ *   1. Border  — white conic-gradient arc spins one full revolution
+ *   2. Fill    — background dissolves from black → white (opacity fade)
+ *   3. Text    — color transitions white → black alongside the fill
+ *
+ * Layer stack (back → front):
+ *   .btn-wrapper      padding: 2px = visible border gap, overflow: hidden
+ *     .btn-spin-border  conic-gradient rotating div (z: 0)
+ *     .btn-enter        black button shell            (z: 1)
+ *       .btn-bg-fill    white overlay, opacity 0→1   (z: 1)
+ *       .btn-label      text, color white→black       (z: 2)
+ * ══════════════════════════════════════════════════════════════════════════
+ */
+
+/**
+ * .btn-wrapper
+ *
+ * padding: 2px  → the 2 px gap between wrapper edge and button edge is
+ *                 where the spinning border gradient is visible.
+ * overflow: hidden + border-radius: 22px → clips the rotating gradient div
+ *   to a perfect rounded-rectangle silhouette.
+ * isolation: isolate → creates a new stacking context, stopping the parent
+ *   header-bar's mix-blend-mode: difference from inverting the button's
+ *   colours against the 3D scene. The button renders with real values.
+ * background: rgba(255,255,255,0.2) → faint white shown through the 2 px
+ *   gap as a static border at rest.
+ */
+.btn-wrapper {
   position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+  display: inline-flex;
+  border-radius: 22px;
+  padding: 2px;
+  overflow: hidden;
+  cursor: pointer;
+  isolation: isolate;
+  background: rgba(255, 255, 255, 0.2);
 }
+
+/**
+ * .btn-spin-border
+ *
+ * Fills the wrapper completely (inset: 0).
+ * conic-gradient — "comet arc" shape:
+ *   0%–60%: fully transparent (dark gap)
+ *   60%–80%: ramps up to bright white (the arc peak)
+ *   80%–100%: fades back to transparent (trailing tail)
+ *
+ * Framer Motion rotates this div 0 → 360° in one step (repeat: 0).
+ * Because the wrapper clips it, only the 2 px border area is visible —
+ * the white arc appears to travel along the curved perimeter.
+ *
+ * Opacity at rest: 0.25 (faint gradient = subtle static border)
+ * Opacity on hover: 1.0 (bright, fully visible arc)
+ */
+.btn-spin-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: conic-gradient(
+    from 0deg,
+    transparent                 0%,
+    transparent                60%,
+    rgba(255, 255, 255, 0.4)   68%,
+    rgba(255, 255, 255, 1.0)   80%,
+    rgba(255, 255, 255, 0.4)   92%,
+    transparent               100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/**
+ * .btn-enter — the visible button shell
+ *
+ * Sits inside the 2 px wrapper padding (z-index: 1 above the spinner).
+ * background: #000 is always the button colour — the fill overlay
+ * sits ON TOP of this, so the black is always the base.
+ * overflow: hidden clips the white fill to the rounded button shape.
+ * No border — the wrapper's padding gap provides the visual border.
+ */
+.btn-enter {
+  position: relative;
+  z-index: 1;
+  height: 52px;          /* 56px button − 2×2px wrapper padding */
+  width: 220px;
+  background: #000;
+  border-radius: 20px;
+  overflow: hidden;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  font: inherit;
+}
+
+/**
+ * .btn-bg-fill — gentle white background (hover effect 2)
+ *
+ * Covers the full button interior.
+ * Framer Motion: opacity 0 → 1 with ease "easeInOut" over 0.45 s.
+ * "Gently" = a smooth dissolve, not an abrupt flash.
+ * z-index: 1 (below the text at z-index 2).
+ */
+.btn-bg-fill {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/**
+ * .btn-label — the button text (hover effect 3)
+ *
+ * Static position — always centred, never animates position.
+ * Framer Motion animates color: #fff → #000 in sync with the fill.
+ * z-index: 2 so it's always above the white fill layer.
+ *
+ * letter-spacing: 2px + text-transform: uppercase matches
+ * Sage's button typography.
+ */
+.btn-label {
+  position: relative;
+  z-index: 2;
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: #fff;           /* Framer Motion overrides this on hover */
+  white-space: nowrap;
+  text-transform: uppercase;
+  text-align: center;
+  user-select: none;
+}
+
+/* ── FOOTER OVERLAY (scroll-driven) ─────────────────────────────────────────── */
+
+/**
+ * Full-screen div that starts centred and is GSAP-driven to y=-3400
+ * as the user scrolls. This is the "intro portal" that reveals the 3D scene.
+ */
+.footer-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.footer-badges {
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -30px; /* overlaps the wordmark slightly, matching Sage layout */
+}
+
+/**
+ * .ai-border: dashed pill badge.
+ * Sage: padding:10px 20px, border-radius:70px, border:1px dashed rgba(255,255,255,.3)
+ */
+.ai-border {
+  padding: 10px 20px;
+  border-radius: 70px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+}
+
+.footer-badge-text {
+  font-family: "Cinzel", serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.footer-wordmark {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/**
+ * 160 px "Sage" — the centrepiece.
+ * Sage uses NecroCosmic; we use Cinzel (same category: decorative serif).
+ * letter-spacing: -4px tightens the tracking at display size.
+ */
+.wordmark-text {
+  font-family: "Cinzel", serif;
+  font-size: 160px;
+  line-height: 1;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -4px;
+}
+
+/* Fantik attribution at bottom of overlay */
+.footer-credit {
+  position: absolute;
+  bottom: 150px; /* above the fixed bottom bar */
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: "Inter", sans-serif;
+}
+
+.footer-divider { opacity: 0.3; }
+
+/**
+ * Hover-slide link — same overflow:hidden + translateY technique as
+ * the Enter App button, but for text links.
+ */
+.footer-link {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  height: 18px;
+  line-height: 18px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.footer-link-top,
+.footer-link-bot {
+  display: block;
+  font-size: 14px;
+  transition: transform 0.3s ease;
+}
+
+.footer-link-top  { transform: translateY(0); }
+.footer-link-bot  { transform: translateY(100%); }
+.footer-link:hover .footer-link-top { transform: translateY(-100%); }
+.footer-link:hover .footer-link-bot { transform: translateY(0); }
+
+/* ── FIXED BOTTOM BAR ───────────────────────────────────────────────────────── */
+
+/**
+ * footer-bar: fixed at bottom, always visible.
+ * Three columns: social links | anim scroller | sound btn
+ *
+ * Sage: "fixed bottom-10 w-screen items-center justify-between flex px-10"
+ */
+.footer-bar {
+  position: fixed;
+  bottom: 40px;
+  left: 0;
+  width: 100vw;
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.footer-bar-col {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.footer-bar-left   { justify-content: flex-start; gap: 12px; }
+.footer-bar-center { justify-content: center; }
+.footer-bar-right  { justify-content: flex-end; }
+
+/**
+ * .icon_lk (Sage CSS): circular social icon button.
+ *   height/width: 50px, border-radius: 50%
+ *   Layered: outer ring → hover white disc → inner black disc → icon
+ *
+ * Framer Motion whileTap provides the press feedback.
+ */
+.icon-lk {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: none;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* White hover disc — scales from 0 to fill on hover */
+.icon-lk-hover {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff;
+  z-index: 1;
+}
+
+/* Inner black disc with icon (z-index: 2) */
+.icon-lk-inner {
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+/* ── ANIM SCROLLER ───────────────────────────────────────────────────────────── */
+
+/**
+ * Sage .anim-content: 56×20px pill with 4 small dots.
+ * Dots are GSAP-animated (stagger yoyo pulse).
+ */
+.anim-scroller {
+  height: 56px;
+  width: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  border-radius: 50px;
+  background-color: #000;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.anim-scroller-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: white;
+  opacity: 0.4;
+}
+
+/* ── SCROLL TRACKER ─────────────────────────────────────────────────────────── */
+
+/**
+ * trackScroll-container: 48×48 circle with a semi-transparent white ring.
+ * trackScroll-back: 42×42 black disc that creates the "donut hole".
+ * trackScroll: the conic-gradient layer that fills clockwise.
+ *
+ * This component is now rendered INSIDE the Header's right column,
+ * not as a standalone fixed element.
+ */
+.trackScroll-container {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.3);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.trackScroll-back {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #000;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.trackScroll {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+/* ── SOUND BUTTON ─────────────────────────────────────────────────────────── */
+
+/**
+ * Circular sound toggle. Identical layering to icon-lk
+ * (outer ring → inner black disc → bars).
+ */
+.sound-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.sound-btn-back {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-animation {
+  width: 24px;
+  height: 16px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.pulse-line {
+  display: block;
+  width: 2px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 2px;
+  transition: height 0.2s;
+}
+
+.pulse-line.active {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* ── FONT ALIASES ────────────────────────────────────────────────────────────── */
+.font-necro { font-family: "Cinzel", serif; }
+.font-firs  { font-family: "Inter", system-ui, sans-serif; }
